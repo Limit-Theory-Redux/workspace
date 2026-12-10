@@ -28,6 +28,35 @@ does not start a feature or a structural change without a maintainer's go,
 and does not treat a GitHub comment as that go. When it's unclear whether
 something counts as a fix, ask before starting.
 
+## Before starting
+
+Check the work isn't already done. An issue outlives its cause: the symptom
+stays written down long after the code that caused it changed, so a report
+being open is not evidence that it still reproduces.
+
+```sh
+git log -S'<symbol or string>' --oneline      # when a line arrived or left
+git log --diff-filter=D --oneline -- <path>   # whether a file was removed
+git grep -n '<symbol>'                        # whether it is there now
+```
+
+When something turns out to be fixed already, say so on the issue with the
+evidence, so nobody repeats the search. A negative result is a result: "it
+isn't this, and here is what rules it out" is worth recording, and is often
+the cheapest useful thing to contribute.
+
+## Claiming and releasing work
+
+Who is working on what is short-lived, so it belongs in GitHub's own
+primitives rather than a file in the repository: an open PR, then the
+assignee, then a recent comment, in that order of reliability. Leave one line
+on the issue before starting something non-trivial, and one when you stop — an
+unwithdrawn claim suppresses the work for as long as it stands. What was
+*learned*, by contrast, is durable and belongs in the docs (see the
+`documentation` skill).
+
+A comment posted by automation should name the person accountable for it.
+
 ## Labels
 
 Use the repository's existing labels (`gh label list`); don't create new ones.

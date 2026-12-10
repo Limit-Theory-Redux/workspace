@@ -40,6 +40,9 @@ An app is a table derived from `script/States/Application.lua` implementing life
 
 - Classes use the global `Class(name, ctor)` / `Subclass(name, parent, ctor)` helpers; annotate with Lua LS `---@class`/`---@overload` comments (see any component in `script/Modules/`).
 - Engine events: subscribe via `EventBus:subscribe(Event.PreRender, self, self.onPreRender)`.
-- Logging: `Log.Debug/Info/Warn/Error` with printf-style formatting.
+- Logging: `Log.Debug/Info/Warn` with printf-style formatting. `Log.Error` is
+  not a fourth level — it calls `error()` (`script/Core/Util/Log.lua`), so it
+  raises and ends the run. Reach for `Log.Warn` to report a problem the game
+  can continue past.
 - Engine FFI types have Lua LS annotations in `engine/lib/phx/script/meta/` (wired via `.luarc.json`) — respect the annotated signatures.
 - `GlobalRestrict` is on: declare locals; intentional globals go in `Globals.lua`.

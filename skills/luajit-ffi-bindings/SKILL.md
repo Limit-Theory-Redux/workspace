@@ -59,7 +59,7 @@ build first (`cargo build -p phx`) and inspect the regenerated
 - `String`/`&str` ⇄ `*const libc::c_char`; returned strings are copied into a static buffer.
 - `Option<T>`: `None` ⇄ NULL pointer. `Result<T, E>`: return position only, panics on error.
 - Slices/arrays become pointer + length; `Fn`/`FnMut`/`FnOnce` parameters become C function pointers.
-- To support a new type, extend `RUST_TO_LUA_TYPE_MAP` / `COPY_TYPES` in `engine/lib/luajit-ffi-gen/src/method_info.rs`.
+- To support a new type, extend `RUST_TO_LUA_TYPE_MAP` / `COPY_TYPES` in `engine/lib/luajit-ffi-gen/src/impl_item/type_info.rs`.
 
 ## Workflow when changing an exposed API
 

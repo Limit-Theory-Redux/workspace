@@ -26,12 +26,19 @@ warnings, is formatted, and keeps its generated bindings in step.
 
 ## What CI does not run
 
-No Lua. The test states under `script/States/App/Tests/` are never invoked by
-CI or by `build.sh`. They are launched by hand (`cargo run -- <Name>`, see
+Almost no Lua. The test states under `script/States/App/Tests/` are never
+invoked by CI or by `build.sh`. They are launched by hand (`cargo run -- <Name>`, see
 `build-and-run`) and run inside the game binary, which opens a window — so
 they need a display and a working GPU and cannot run on a headless runner as
 written. GPU-dependent Rust tests are `#[ignore]`d for the same reason, and
 the render-validation suites are run deliberately, by hand (see `rendering`).
+
+The one exception is worth knowing, because it is the template for any further
+headless Lua coverage: `engine/lib/nav/` runs Lua kernels under `mlua` with no
+engine at all, with `_G` behind a metatable that raises on an undefined global
+read or a new global write, so a kernel reaching for an engine global fails its
+own test. It checks `Shared/Helpers/SystemPlanner.lua` against a Rust oracle.
+`nav` is a workspace member, so plain `cargo test` covers it and CI does run it.
 
 A change confined to `script/` therefore ships with no automated check beyond
 the engine still building.

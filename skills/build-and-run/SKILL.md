@@ -45,7 +45,10 @@ cargo test                                  # Rust tests
 cargo test -p luajit-ffi-gen                # FFI generator tests (tests/ has good examples)
 ```
 
-Caveat: `build.sh --run-tests` disables tests on Linux ("tests are currently not working correctly on Linux").
+`./build.sh --run-tests` adds `cargo clippy --all-targets -- -D warnings` and
+`cargo test` to the build. CI runs exactly that on Windows, macOS and Linux,
+so it is the gate a change has to pass; see `verifying-changes` for what it
+does and does not cover.
 
 ## Format & lints
 

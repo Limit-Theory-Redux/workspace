@@ -55,6 +55,24 @@ does and does not cover.
 - `./format.sh` runs `cargo +nightly fmt` (nightly rustfmt required; config in `rustfmt.toml`).
 - Workspace denies `unsafe_code` (`Cargo.toml`); crates/files that need it use explicit `#[allow(unsafe_code)]`. Don't introduce unsafe casually.
 - Run `cargo clippy` before committing Rust changes.
+- CI also runs a spell check; its settings and word allowlist are in `_typos.toml`.
+
+## Repository tooling
+
+`tools/` holds standalone utilities, several with their own README:
+
+- `render_validation/` — pixel-probe and capture suites for the renderer; see
+  the `rendering` skill.
+- `savegame/savedump.py` — prints a save's header, info block and section
+  table, so a save can be inspected without launching the game.
+- `ui-icons/` — regenerates the map and mode icon sheets from an Inkscape
+  drawing (`make_map_icons.py`, `make_mode_icons.py`). The sheets are
+  generated output: change the drawing and regenerate rather than editing
+  them by hand.
+- `release-signer/` — signs release archives (ML-DSA-65 alongside minisign);
+  driven by the release workflow, not by day-to-day work.
+
+Other root helpers: `utils.sh` (builds the macOS app bundle) and `expand.sh`.
 
 ## After changing FFI-exposed Rust code
 

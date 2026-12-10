@@ -38,6 +38,19 @@ Useful flags (see `engine/bin/ltr/src/main.rs`):
 - `--stats-server <port>` — live render-stats dashboard (needs the `stats-server` feature)
 - `-n, --no-color` — disable colored output
 
+### Diagnostic environment variables
+
+The game reads several hundred `LTHEORY_*` variables (over 250 distinct names).
+`script/States/Application.lua` documents the capture-related ones in a header
+comment, and `grep -rn LTHEORY_ doc/` finds those written up elsewhere. Two
+shapes catch people out:
+
+- The `LTHEORY_NO_*` feature switches test only whether the variable is *set*
+  (`os.getenv(...) == nil`), so any value turns the feature off —
+  `LTHEORY_NO_FOG=0` disables fog rather than keeping it.
+- `LTHEORY_CAPTURE` takes a path, not a flag: `LTHEORY_CAPTURE=1` writes a file
+  named `1`. Its flag-shaped siblings make this easy to get wrong.
+
 ## Test
 
 ```bash

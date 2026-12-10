@@ -6,6 +6,7 @@ Skills for AI coding assistants working on this repository. Each skill is a fold
 |-------|----------|
 | [project-overview](project-overview/SKILL.md) | Orienting in the codebase: workspace layout, Rust↔Lua architecture, doc index. |
 | [build-and-run](build-and-run/SKILL.md) | Building, launching the game or test apps, running tests, formatting, lint rules. |
+| [verifying-changes](verifying-changes/SKILL.md) | Claiming a change is verified, or writing acceptance criteria: what CI covers and what it cannot. |
 | [luajit-ffi-bindings](luajit-ffi-bindings/SKILL.md) | Exposing/changing Rust APIs callable from Lua; regenerating `ffi_gen`/`meta` files. |
 | [lua-scripting](lua-scripting/SKILL.md) | Writing game-side Lua: boot flow, directory roles, app states, conventions. |
 | [ecs](ecs/SKILL.md) | Adding gameplay entities, components, or systems in `script/Modules/`. |

@@ -41,8 +41,8 @@ local taskId, payload = TaskQueue:nextTaskResult(workerId)  -- nil taskId = noth
 
 ## Examples
 
-- `script/States/App/Tests/TestWorkerFunction.lua` — worker function definition.
-- `script/States/App/Tests/WorkerTest.lua` — full start/send/poll lifecycle.
+- `script/States/App/Tests/Workers/TestWorkerFunction.lua` — worker function definition.
+- `script/States/App/Tests/Workers/WorkerTest.lua` — full start/send/poll lifecycle.
 - `script/States/App/Workers/` and `script/States/App/Tests/Workers/` — real usages.
 
 ## Notes

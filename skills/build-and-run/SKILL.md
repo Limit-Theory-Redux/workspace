@@ -58,4 +58,4 @@ does and does not cover.
 
 ## After changing FFI-exposed Rust code
 
-A build regenerates Lua files in `engine/lib/phx/script/ffi_gen/` and `script/meta/`. These are committed to git — include the regenerated files in the same commit as the Rust change (see `luajit-ffi-bindings` skill).
+A build regenerates Lua files in `engine/lib/phx/script/ffi_gen/` and `engine/lib/phx/script/meta/`. These are committed to git — include the regenerated files in the same commit as the Rust change (see `luajit-ffi-bindings` skill).

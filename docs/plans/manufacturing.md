@@ -1,9 +1,9 @@
 # Manufacturing: production chains, factories as station modules, construction
 
-Plan for a feature track in Limit Theory Redux (`ltheory`). Status: **waiting for the owner's approval**. No code
-has been written. Steps M1–M3 change nothing in play: they move data out of code, make production cheap at any
-scale and give stations modules. Every later step is a gameplay proposal and is built only once the owner
-approves it. Tracking issue: Limit-Theory-Redux/ltheory#851.
+Plan for a feature track in Limit Theory Redux (`ltheory`). Status: **waiting for the owner's approval**. No code has
+been written. Steps M1–M3 change nothing in play: they check the chain and derive its prices, make production cheap at
+any scale and give stations modules. Every later step is a gameplay proposal and is built only once the owner approves
+it. Tracking issue: Limit-Theory-Redux/ltheory#851.
 
 Sister plan: [big-ships.md](big-ships.md) (#848). Its Industry Ship and Constructor are the ships this plan gives
 work to (§6, §7).
@@ -115,7 +115,8 @@ All paths are in `ltheory`, from `origin/main` at 8d40e255b.
 5. **Construction is invisible and free of goods.** `expand` spends credits and pops a station.
 6. **The player has no production of their own.**
 7. **The history's industry is credits.** Expansion and rebuilding do not depend on what a faction can make.
-8. **Content is code.** Recipes, station kinds and the planner's chain are Lua constants, not data or rulesets.
+8. **The chain is code.** Recipes and station kinds are content tables in `Shared/Definitions`, but the planner's
+   chain (`CHAIN`, `TIERS`, `PRODUCERS`, `CONSUMERS`) is constants in `EconomyPlanner`, not ruleset rules.
 
 ## 2. Research
 
@@ -243,8 +244,9 @@ These are input, not a spec: what follows takes the ideas and changes them where
 
 1. **Everything built is made of goods.** Ships, modules, munitions, station modules and new stations come out of
    the chain. Credits only move between owners; colonies stay the source of new credits.
-2. **Content is data.** Items, recipes, production modules and station templates live in data files; which a
-   system and faction get is chosen by rulesets through `RuleEvaluator`. No recipe or chain in code.
+2. **Content in the established places.** Items, recipes, production modules and station templates are `*Defs`
+   tables in `Shared/Definitions`; which a system and faction get is chosen by rulesets through `RuleEvaluator`.
+   No chain in code.
 3. **A chain that branches.** A few hub intermediates feed many products, so routes multiply and a shortage
    ripples.
 4. **Stations grow by modules.** A station is a set of production modules that can be added and upgraded,
@@ -300,32 +302,37 @@ keep their names and recipe keys, so saves keep working. Names in bold are new; 
 
 ### Prices from the chain
 
-Today each item's start price is typed by hand. Instead a loader derives each made item's start price from its
-cheapest recipe: inputs at their start prices, plus the stage margin (about a fifth) and a time cost. Raw items
-keep hand-set prices. A validation test checks every stage's margin, so adding a recipe never silently makes a
+Today each item's start price is typed by hand. Instead each made item's start price is derived, when the definitions
+load, from its cheapest recipe: inputs at their start prices, plus the stage margin (about a fifth) and a time cost. Raw
+items keep hand-set prices. A validation test checks every stage's margin, so adding a recipe never silently makes a
 loss-making tier.
 
-### Data, not code
+### Where the content lives
 
-The split follows the one settled on #756: **rules in config, world state in the save.**
+The established structures, as the rest of the game uses them; no new data tree. The split between rules and
+world state follows the one settled on #756.
 
-- **Rules, in data files** under `res/data/economy/`, in the format and loader the fitting rules use once #756
-  lands (Q1). Mods change these:
-  - items: groups and items (name, mass, volume, raw price where hand-set, tags);
-  - recipes for generic goods, keyed by today's names (inputs, outputs, duration, income, optional, era, tags);
-  - production module types (which recipes a type can run, sizes, footprint, kit, look piece);
-  - station templates (today's kinds as starting module sets, credits, stock, radius);
-  - bills of materials per fitting module type and per hull class.
+- **Content in `script/Shared/Definitions/`**, as `*Defs.lua` tables in the shape of `RecipeDefs` (a table of
+  named entries, items referenced through the `Items` registry). Mods extend these tables:
+  - `ItemDefs`: the new items, in today's groups;
+  - `RecipeDefs`: recipes for generic goods, keyed by today's names (inputs, outputs, duration, income,
+    optional), plus `era` and `tags` for alternate recipes;
+  - `ProductionModuleDefs` (new): production module types (which recipes a type can run, sizes, footprint, kit,
+    look piece);
+  - `StationTemplateDefs` (new): station templates, today's `StationEconomyDefs` kinds as starting module sets
+    with credits, stock and radius (`StationEconomyDefs` stays the name saves know; see §11);
+  - `BillDefs` (new): bills of materials per fitting module type and per hull class.
+- **Tuning in `script/Config/Economy/`**, beside `EconomyConfig` and `StrategyConfig`: stage margins, the
+  industry planner's cadence and limits, construction rates, slot rent.
+- **Choices in the rulesets** (below), next to `EconomyDefaults` in `Config/Gen/Rulesets/`.
 - **World state, in the save:**
   - named designs (module designs in fitting's design registry; hull designs beside them), so new revisions and
     lost designs live with the universe;
   - who holds which licence (§5) and which alternate recipes a faction has found;
   - each station's modules and sizes, and every construction site.
 
-  A new game seeds the world state from the starting sets in config and the rulesets; after that the save owns
-  it, and a change to the config files does not rewrite a running universe.
-- **Thin loaders.** `RecipeDefs`, `StationEconomyDefs` and `ItemDefs` become loaders that return the same table
-  shapes, so the code that reads them does not change in M1.
+  A new game seeds the world state from the definitions and the rulesets; after that the save owns it, and a
+  change to the definitions does not rewrite a running universe.
 - **Choices through rulesets.** A new `industry` section in the rulesets, evaluated by `RuleEvaluator`, replaces
   `EconomyPlanner`'s constants:
   - which station templates a system plans, weighted by faction type, system resources and era (Weighted rules
@@ -335,6 +342,11 @@ The split follows the one settled on #756: **rules in config, world state in the
 
   `EconomyDefaults` keeps the counts it has, and the default `industry` section reproduces today's chain, so M4
   changes no seed's economy until content is added.
+
+  M4 moves `EconomyPlanner`'s `CHAIN` and `TIERS` into this section, so it changes the economy planner
+  (`Modules/Spawning/Managers/EconomyPlanner.lua`). That planner lays out a system's stations at generation; it
+  does not call `JobPlanner`, `SystemPlanner`, `NavEstimate` or the nav code, so it is not in HaronK's area as it
+  stands. Should the PR end up touching any of those, it @-mentions @HaronK and requests his review.
 
 ## 5. Factories as station modules
 
@@ -482,7 +494,9 @@ asked to babysit a line.
 
 - **Names are stable.** Items, recipes, station kinds and ship kinds are saved by name. Today's recipe and kind
   keys stay; renames go through `SaveContent.alias`.
-- **M1 changes no saved data.** The loaders produce the same tables.
+- **M1 changes no saved data.** It only checks the definitions and derives prices.
+- **Station kinds keep their saved names.** A saved station names its kind (`spawner.station`); M3 reads that
+  name as a `StationTemplateDefs` entry, with `SaveContent.alias` for any template that is renamed.
 - **M3 bumps `Economy.Production` to version 2** with a migration: each saved line becomes a module of size 1
   running the same recipe, with its progress and timers. A station saved without modules gets its template's.
 - **Construction sites** are a new archetype; old saves have none.
@@ -515,7 +529,7 @@ The scale is 1–2k ships per live system and thousands of systems in the histor
 ## 13. Tests
 
 - **`Economy/RecipeDataTest` (M1)**: Every input is mined or made; no recipe cycle without a source; every stage's
-  margin within bounds; every fitting module type has a bill; the loaded tables equal today's for the old recipes.
+  margin within bounds; every fitting module type has a bill; derived prices stay near today's hand-set ones.
 - **`Economy/ProductionScheduleTest` (M2)**: Scheduled and per-frame production give the same outputs and timers over a
   long scripted run.
 - **`Economy/StationModulesTest` (M3)**: Templates build the same stations as kinds did; a module's size scales a cycle;
@@ -539,8 +553,8 @@ The scale is 1–2k ships per live system and thousands of systems in the histor
 M1–M3 change nothing in play. Gameplay steps wait for the owner's approval.
 
 - **M1**
-  - PR: Economy data out of code: `res/data/economy/` (items, recipes, stations) and loaders with the same tables;
-    derived prices behind a flag; `RecipeDataTest`; docs
+  - PR: Chain check and prices: `RecipeDataTest` over the definitions; start prices derived from recipes when
+    the definitions load, behind a flag; docs
   - Depends on: —
   - Planner?: no
 - **M2**
@@ -548,15 +562,15 @@ M1–M3 change nothing in play. Gameplay steps wait for the owner's approval.
   - Depends on: —
   - Planner?: no
 - **M3**
-  - PR: Station modules: lines become modules with size steps, kinds become templates, `Production` v2 migration, look
-    from modules
+  - PR: Station modules: `ProductionModuleDefs` and `StationTemplateDefs`; lines become modules with size steps,
+    kinds become templates, `Production` v2 migration, look from modules
   - Depends on: M1
   - Planner?: no
 - **M4**
-  - PR: Ruleset `industry` section: the planner's chain as ruleset data through `RuleEvaluator`; alternate recipes by
-    faction type (defaults reproduce today)
+  - PR: Ruleset `industry` section: `EconomyPlanner`'s `CHAIN`/`TIERS` as ruleset data through `RuleEvaluator`;
+    alternate recipes by faction type (defaults reproduce today)
   - Depends on: M1, M3, approval
-  - Planner?: no
+  - Planner?: the economy planner only; @HaronK if it reaches JobPlanner, SystemPlanner or nav
 - **M5**
   - PR: Content wave: hub intermediates, components, hull classes, munitions; hull classes in `BuildShip` (with
     big-ships G3); EconomySim balance
@@ -576,7 +590,8 @@ M1–M3 change nothing in play. Gameplay steps wait for the owner's approval.
   - Depends on: M5, approval
   - Planner?: no
 - **M9**
-  - PR: Modules as products (after #584): bills to recipes, module works, licences (option B), loadouts from goods
+  - PR: Modules as products (after #584): `BillDefs`, recipes from bills, module works, licences (option B),
+    loadouts from goods
   - Depends on: M5, #584, approval
   - Planner?: no
 - **M10**
@@ -598,25 +613,22 @@ M1 and M2 are independent and can go in parallel. M1 → M3 → M4 → M5 stack.
 
 Each lists the recommendation first.
 
-1. **Data format for the economy's rules.** (a) The same format and loader as fitting's rules files once #756
-   settles them (recommended: one format for content, easy to mod); (b) Lua tables under `Config/Economy/`.
-   Either way designs, licences and station modules are world state in the save, not config.
-2. **Chain depth.** (a) Five tiers, ~30 items, ~35 recipes, with hub intermediates (recommended); (b) deep, near
+1. **Chain depth.** (a) Five tiers, ~30 items, ~35 recipes, with hub intermediates (recommended); (b) deep, near
    Flatfingers' legacy content (`script/Legacy/GameObjects/Elements/Economy/Content.lua`, tiers P0–P4) and more;
    (c) keep today's four tiers and only add hull classes.
-3. **Licences.** (a) B, durable licences for named designs only (recommended); (b) A, open recipes; (c) C,
+2. **Licences.** (a) B, durable licences for named designs only (recommended); (b) A, open recipes; (c) C,
    consumable blueprints per run (Josh 2014). C can still come later as a limited-run licence with research.
-4. **Workforce.** (a) None for now; add with stations' crews and colonies later (recommended); (b) habitat modules
+3. **Workforce.** (a) None for now; add with stations' crews and colonies later (recommended); (b) habitat modules
    raise output, as X4; (c) required crews per module.
-5. **How stations grow.** (a) Modules grow and are added on existing stations, new stations only when no host
+4. **How stations grow.** (a) Modules grow and are added on existing stations, new stations only when no host
    fits (recommended); (b) only new stations, as today.
-6. **Who builds.** (a) A constructor ship on site, or slower drones from any drone bay (recommended: big ships get
+5. **Who builds.** (a) A constructor ship on site, or slower drones from any drone bay (recommended: big ships get
    work, small owners can still build); (b) constructor ships only; (c) sites build themselves once supplied.
-7. **Ship modules.** (a) Inside the hull's bill until #584, then made separately (recommended); (b) wait for #584
+6. **Ship modules.** (a) Inside the hull's bill until #584, then made separately (recommended); (b) wait for #584
    before any ship content.
-8. **Player depth.** (a) Rent slots, then own stations with a manager (recommended); (b) only own stations;
+7. **Player depth.** (a) Rent slots, then own stations with a manager (recommended); (b) only own stations;
    (c) only rent slots.
-9. **Where players may build.** (a) Outside governed space freely, inside with a permit by standing
+8. **Where players may build.** (a) Outside governed space freely, inside with a permit by standing
    (recommended); (b) anywhere; (c) only in unclaimed systems.
-10. **Order.** (a) M1 and M2 now (no gameplay change), then M3, then gameplay steps as approved (recommended);
-    (b) wait until the big ships' look stack has merged.
+9. **Order.** (a) M1 and M2 now (no gameplay change), then M3, then gameplay steps as approved (recommended);
+   (b) wait until the big ships' look stack has merged.

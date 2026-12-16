@@ -89,9 +89,13 @@ All paths are in `ltheory`, from `origin/main` at 8d40e255b.
 
 ### Related open work
 
-- **#577 Modules (#579 data, #584 items, #585 blueprints)**: Ship modules as data, then as items made in the economy. PR
-  #756 adds `res/data/fitting/` (TOML: 14 module types, 42 designs with mass, volume, size, maker, revision, year).
-  Modules have no price or recipe yet.
+- **#577 Modules (#579 data, #584 items, #585 blueprints)**: Ship modules as data, then as items made in the economy.
+  PR #756 adds `res/data/fitting/` with 14 module types and 42 designs (mass, volume, size, maker, revision, year).
+  Its review settled that **designs are world state, not rules** (IllustrisJack and Gemberkoekje on #756): makers
+  bring out revisions, factions drift and extinct factions' designs survive only in wrecks, so a universe's designs
+  are saved with it. Config keeps the rules (module types, slot rules); the file's designs become only the starting
+  set a new game copies into its own **design registry**, which the save holds from then on (the saves step of
+  #579). Generating designs per universe is to be its own issue. Modules have no price or recipe yet.
 - **#585 Blueprints, eras, wrecks**: "The right to produce" follows a blueprint; restored wrecks grant none. The
   research loop is BFett's separate proposal.
 - **#848 Big ships**: Industry Ship (on-board refining, G7) and Constructor (G10, "no station-building project exists
@@ -279,10 +283,12 @@ keep their names and recipe keys, so saves keep working. Names in bold are new; 
 - **Hull classes** replace `hullCost`: a drydock module of a size class makes `ShipHull,Solo`, `ShipHull,Small`
   up to `ShipHull,VeryLarge` (already items). A frigate takes a Medium hull, not three Solo hulls. Big-ships G3
   reads the class instead of a multiplier.
-- **Modules from bills, not one recipe each.** A fitting module design (PR #756: type, size, mass) gets its recipe
-  from its type's bill of materials, scaled by its mass: for example a shield generator is mostly power cores,
-  superconductor and circuitry per tonne. 42 designs need 14 bills, and a modder's new design gets a recipe for
-  free. Until modules are items (#584), a hull recipe includes its default loadout's bill.
+- **Modules from bills, not one recipe each.** A module design in the universe's design registry (type, size,
+  mass) gets its recipe from its type's bill of materials, scaled by its mass: for example a shield generator is
+  mostly power cores, superconductor and circuitry per tonne. The bills are rules (one per module type); the
+  recipe is worked out from the saved design when a factory needs it, never written to a file. So a new revision,
+  a generated design or a mod's design gets a recipe without anyone writing one. Until modules are items (#584),
+  a hull recipe includes its default loadout's bill.
 - **Munitions** (missiles and other expended ammunition) become goods from a munitions works.
 - **Station module kits** are the goods a construction site consumes (§7): a kit per production module type and
   size, made from structural alloy, plating and the module's own parts.
@@ -301,12 +307,23 @@ loss-making tier.
 
 ### Data, not code
 
-- **Catalogues in data files.** `res/data/economy/` beside `res/data/fitting/` (PR #756), in TOML like it:
-  - `items.toml`: groups and items (name, mass, volume, raw price where hand-set, tags);
-  - `recipes.toml`: recipes keyed by today's names (inputs, outputs, duration, income, optional, era, tags);
-  - `modules.toml`: production module types (which recipes a type can run, sizes, footprint, kit, look piece);
-  - `stations.toml`: station templates (today's kinds as starting module sets, credits, stock, radius);
-  - `bills.toml`: bills of materials per fitting module type and per hull class.
+The split follows the one settled on #756: **rules in config, world state in the save.**
+
+- **Rules, in data files** under `res/data/economy/`, in the format and loader the fitting rules use once #756
+  lands (Q1). Mods change these:
+  - items: groups and items (name, mass, volume, raw price where hand-set, tags);
+  - recipes for generic goods, keyed by today's names (inputs, outputs, duration, income, optional, era, tags);
+  - production module types (which recipes a type can run, sizes, footprint, kit, look piece);
+  - station templates (today's kinds as starting module sets, credits, stock, radius);
+  - bills of materials per fitting module type and per hull class.
+- **World state, in the save:**
+  - named designs (module designs in fitting's design registry; hull designs beside them), so new revisions and
+    lost designs live with the universe;
+  - who holds which licence (§5) and which alternate recipes a faction has found;
+  - each station's modules and sizes, and every construction site.
+
+  A new game seeds the world state from the starting sets in config and the rulesets; after that the save owns
+  it, and a change to the config files does not rewrite a running universe.
 - **Thin loaders.** `RecipeDefs`, `StationEconomyDefs` and `ItemDefs` become loaders that return the same table
   shapes, so the code that reads them does not change in M1.
 - **Choices through rulesets.** A new `industry` section in the rulesets, evaluated by `RuleEvaluator`, replaces
@@ -323,7 +340,7 @@ loss-making tier.
 
 ### A station is a set of production modules
 
-- **`ProductionComponent` lines become modules.** A module has a type (from `modules.toml`), a size step (1–4)
+- **`ProductionComponent` lines become modules.** A module has a type (a production module type rule), a size step (1–4)
   and the recipe it runs. Size multiplies a cycle's inputs and outputs, so a size-4 smelter is one scheduled job,
   not four lines. One module, one line, one timer.
 - **Station kinds become templates.** "Foundry" is the template "a foundry module and a scrap smelter module";
@@ -338,7 +355,7 @@ loss-making tier.
 ### Seeing it
 
 `StationKit` already draws a reactor, a tank cluster and a smelter block by kind. The station generator takes the
-module list instead of the kind: each module type names its look piece (`modules.toml`), and its size scales it.
+module list instead of the kind: each module type names its look piece (in its rule), and its size scales it.
 Adding a module regenerates the station's mesh from the same seed with one more piece, so a station's industry is
 readable from outside and you see it grow. New pieces: an assembly hall, a drydock gantry (open frame, with a hull
 inside while it builds), a kit yard, a storage drum.
@@ -349,8 +366,8 @@ Three options (Q3). The recommendation is **B**.
 
 - **A. Open recipes.** Any module can run any recipe of its type. Simplest; no research hook.
 - **B. Durable licences for named designs.** Generic goods (T0–T3, munitions, kits) need no licence. A named
-  design (a module design of a maker, a hull class of a style) can be produced only by an owner holding its
-  licence. A faction holds the licences of its own makers and era. Licences are bought from the maker faction at
+  design (a module design in the registry, a hull design of a style) can be produced only by an owner holding its
+  licence. A faction holds the licences of its own makers' designs. Licences are bought from the maker faction at
   standing (like EVE's durable originals), found in the discoverable past (old designs in ruins and archives), or
   won. Restored wrecks grant none (#585). The research loop later raises revisions and adds licences.
 - **C. Consumable blueprints per run** (Josh 2014): research labs make blueprint goods that each production run
@@ -469,7 +486,9 @@ asked to babysit a line.
 - **M3 bumps `Economy.Production` to version 2** with a migration: each saved line becomes a module of size 1
   running the same recipe, with its progress and timers. A station saved without modules gets its template's.
 - **Construction sites** are a new archetype; old saves have none.
-- **Licences** are a new section, optional: a save without it gives each faction its default licences.
+- **Designs** are fitting's design registry (the saves step of #579); manufacturing reads it and adds no copy.
+- **Licences** are a new section, optional: a save without it gives each faction the licences of its own
+  makers' designs in the registry.
 - **History** gets new fields with defaults; an old history derives sectors from its station counts.
 - **`SaveMigrationTest`** gets a v1 production save as a fixture.
 
@@ -579,8 +598,9 @@ M1 and M2 are independent and can go in parallel. M1 → M3 → M4 → M5 stack.
 
 Each lists the recommendation first.
 
-1. **Data format.** (a) TOML in `res/data/economy/`, like fitting's (recommended: one format for content, easy to
-   mod); (b) Lua tables under `Config/Economy/`.
+1. **Data format for the economy's rules.** (a) The same format and loader as fitting's rules files once #756
+   settles them (recommended: one format for content, easy to mod); (b) Lua tables under `Config/Economy/`.
+   Either way designs, licences and station modules are world state in the save, not config.
 2. **Chain depth.** (a) Five tiers, ~30 items, ~35 recipes, with hub intermediates (recommended); (b) deep, near
    Flatfingers' legacy content (`script/Legacy/GameObjects/Elements/Economy/Content.lua`, tiers P0–P4) and more;
    (c) keep today's four tiers and only add hull classes.

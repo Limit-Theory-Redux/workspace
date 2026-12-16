@@ -308,6 +308,9 @@ keys, so saves keep working. Names in bold are new; all are starting values. The
 
 ### Prices from the chain
 
+As built: `Shared/Economy/StartPrices.lua` already prices every made item from its cheapest recipe (inputs plus
+a fifth), and markets start there; M5b made `RecipeChainTest` check each stage at those prices.
+
 Today each item's start price is typed by hand. Instead each made item's start price is derived, when the definitions
 load, from its cheapest recipe: inputs at their start prices, plus the stage margin (about a fifth) and a time cost. Raw
 items keep hand-set prices. A validation test checks every stage's margin, so adding a recipe never silently makes a
@@ -611,8 +614,9 @@ The owner approved the plan on 2026-12-16 (§15). M1–M3 change nothing in play
   - PR: Content waves (M5a, M5b, ...; one PR each): the deep chain's items and recipes, hub intermediates,
     components, hull classes, munitions; start prices derived from recipes; hull classes in `BuildShip` (with
     big-ships G3); EconomySim balance per wave; station templates weighted by faction type and starting module
-    sizes by density (left from M4). M5a (PR #878, stacked on #867): kinds by owner type and sizes by density;
-    the content itself from M5b on
+    sizes by density (left from M4). M5a (PR #878, stacked on #867): kinds by owner type and sizes by density.
+    M5b (PR #880, on #878): circuitry and structural alloy as hub intermediates at the fabricator, production
+    saves v3. Start prices from recipes were already in the game (`StartPrices`); hull classes wait for G3
   - Depends on: M4
   - Planner?: no
 - **M6**

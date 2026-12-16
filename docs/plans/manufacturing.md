@@ -512,10 +512,11 @@ asked to babysit a line.
 
 The scale is 1–2k ships per live system and thousands of systems in the history.
 
-- **Scheduled production (M2).** Each running module stores its finish time in a timer queue keyed by economy
-  time; `ProductionSystem` pops only what finishes this frame (Josh's sleeping jobs, t/6356). A starved or stocked
-  module sleeps until its inventory changes (the inventory manager marks it) or a coarse retry (a few seconds).
-  Time-share stats are worked out from timestamps when read. Cost: per completed cycle, never per line per frame.
+- **Waiting lines sleep (M2).** Today every waiting line (stocked, starved, blocked) looks at its stock every
+  frame, and the stocked look builds tables and walks its market's asks. In M2 a waiting line looks again only
+  every `waitCheckS` (1 s of simulated time) and adds the time between to what it waits for, so a frame costs a
+  number compare per waiting line (Josh's sleeping jobs, t/6356). A running line already costs only two adds a
+  frame. A timer queue that skips running lines too comes only if profiling at module scale asks for it.
 - **Size, not count.** A bigger factory is a bigger size step on one module, so capacity grows without entities or
   timers.
 - **Coarse planning.** The industry planner runs per strategy tick, per system, on a snapshot; the market maker
@@ -530,10 +531,11 @@ The scale is 1–2k ships per live system and thousands of systems in the histor
 
 ## 13. Tests
 
-- **`Economy/RecipeDataTest` (M1)**: Every input is mined or made; no recipe cycle without a source; every stage's
-  margin within bounds; every fitting module type has a bill; derived prices stay near today's hand-set ones.
-- **`Economy/ProductionScheduleTest` (M2)**: Scheduled and per-frame production give the same outputs and timers over a
-  long scripted run.
+- **`Economy/RecipeChainTest` (M1)**: Every input is mined, salvaged or made (by the chain, for recipes it counts
+  on); every stage pays at the start prices; everything made is used or an end product; every recipe has one key and
+  runs at some station kind. From M9: every fitting module type has a bill.
+- **`Economy/ProductionWaitTest` (M2)**: The same station, fed and sold from on a schedule for an hour, makes the
+  same cycles (within a few) looking every step and with spaced looks; each line's time adds up; far fewer looks.
 - **`Economy/StationModulesTest` (M3)**: Templates build the same stations as kinds did; a module's size scales a cycle;
   the look gains a piece per module.
 - **`Save/SaveMigrationTest` (M3)**: A v1 production save loads as size-1 modules with progress kept.
@@ -555,12 +557,12 @@ The scale is 1–2k ships per live system and thousands of systems in the histor
 M1–M3 change nothing in play. Gameplay steps wait for the owner's approval.
 
 - **M1**
-  - PR: Chain check and prices: `RecipeDataTest` over the definitions; start prices derived from recipes when
-    the definitions load, behind a flag; docs
+  - PR: Chain check: `RecipeChainTest` over the definitions; docs. Start prices derived from recipes come with
+    the content wave (M5), where new items need them
   - Depends on: —
   - Planner?: no
 - **M2**
-  - PR: Scheduled production: timer queue, sleeping starved and stocked modules; equivalence test; perf numbers
+  - PR: Waiting lines sleep: spaced looks for stocked, starved and blocked lines; `ProductionWaitTest`
   - Depends on: —
   - Planner?: no
 - **M3**
@@ -574,8 +576,8 @@ M1–M3 change nothing in play. Gameplay steps wait for the owner's approval.
   - Depends on: M1, M3, approval
   - Planner?: the economy planner only; @HaronK if it reaches JobPlanner, SystemPlanner or nav
 - **M5**
-  - PR: Content wave: hub intermediates, components, hull classes, munitions; hull classes in `BuildShip` (with
-    big-ships G3); EconomySim balance
+  - PR: Content wave: hub intermediates, components, hull classes, munitions; start prices derived from recipes;
+    hull classes in `BuildShip` (with big-ships G3); EconomySim balance
   - Depends on: M4, approval
   - Planner?: no
 - **M6**

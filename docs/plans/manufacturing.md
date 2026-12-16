@@ -349,6 +349,15 @@ world state follows the one settled on #756.
   `EconomyDefaults` keeps the counts it has, and the default `industry` section reproduces today's chain, so M4
   changes no seed's economy until content is added.
 
+  As built (M4): `Config/Gen/Rulesets/IndustryDefaults.lua` holds `chain`, `tiers`, `shipyardAt`, `producers`,
+  `consumers`, `firstSmall`, `restSmall` and `recipes`; a ruleset's `industry` section replaces them rule by rule.
+  The kind lists are Fixed rules, so they draw nothing and every seed keeps its layout. Each faction draws its
+  alternate recipes from its own seed after the rest of the plan, conditioned on its type through a new
+  `FactionType` condition; its stations' modules run them (`ProductionModules.withAlternates`: an alternate must
+  make what the recipe makes). Two choices wait for M5, where layouts change anyway: weighting templates by
+  faction type (kinds are chosen for the whole system before stations are dealt to factions, so it changes every
+  seed) and starting module sizes by economy density.
+
   M4 moves `EconomyPlanner`'s `CHAIN` and `TIERS` into this section, so it changes the economy planner
   (`Modules/Spawning/Managers/EconomyPlanner.lua`). That planner lays out a system's stations at generation; it
   does not call `JobPlanner`, `SystemPlanner`, `NavEstimate` or the nav code, so it is not in HaronK's area as it
@@ -549,8 +558,8 @@ The scale is 1–2k ships per live system and thousands of systems in the histor
 - **`Economy/StationModulesTest` (M3)**: Templates make and use what the kinds' recipe lists did; a module's size scales
   a cycle; saves round-trip and version 1 migrates. From M3b: the look gains a piece per module.
 - **`Save/SaveMigrationTest` (M3)**: A v1 production save loads as size-1 modules with progress kept.
-- **`Economy/IndustryRulesTest` (M4)**: The default `industry` section gives every seed of a sample the same stations as
-  today's planner.
+- **`Economy/IndustryRulesTest` (M4)**: The default `industry` section gives every seed of a sample the same layout as
+  the planner before the rules (kept in the test); overrides, a system condition and alternates by faction type.
 - **`Testbeds/EconomySim` (M5 on)**: Hours of the larger chain: prices bounded, no runaway stock, ships built from
   hulls, idle share and route counts logged.
 - **`Projects/ConstructionTest` (M6)**: A site gets kits through Supply, a constructor builds it, the station appears
@@ -587,13 +596,14 @@ The owner approved the plan on 2026-12-16 (§15). M1–M3 change nothing in play
   - Planner?: no
 - **M4**
   - PR: Ruleset `industry` section: `EconomyPlanner`'s `CHAIN`/`TIERS` as ruleset data through `RuleEvaluator`;
-    alternate recipes by faction type (defaults reproduce today)
+    alternate recipes by faction type (defaults reproduce today). PR #867, stacked on M3 (#865)
   - Depends on: M1, M3
   - Planner?: the economy planner only; @HaronK if it reaches JobPlanner, SystemPlanner or nav
 - **M5**
   - PR: Content waves (M5a, M5b, ...; one PR each): the deep chain's items and recipes, hub intermediates,
     components, hull classes, munitions; start prices derived from recipes; hull classes in `BuildShip` (with
-    big-ships G3); EconomySim balance per wave
+    big-ships G3); EconomySim balance per wave; station templates weighted by faction type and starting module
+    sizes by density (left from M4)
   - Depends on: M4
   - Planner?: no
 - **M6**

@@ -358,6 +358,13 @@ world state follows the one settled on #756.
   faction type (kinds are chosen for the whole system before stations are dealt to factions, so it changes every
   seed) and starting module sizes by economy density.
 
+  As built (M5a): the planner deals stations to their factions before it picks their kinds, so a further
+  station's `consumers` draw sees its owner's type (`FactionType`; kingdoms keep the old weights). A new
+  `moduleSize` rule, conditioned on the galaxy's `density`, gives how many times its template's size a station
+  starts at: its modules (up to their type's largest), credits and stock, counted in the planner's rates. The
+  industry rules and the sizes draw from seeds of their own, so no kind or size moves a place, a field or a
+  ship. This changed the layouts that drew a consumer, once; later content waves leave places where they are.
+
   M4 moves `EconomyPlanner`'s `CHAIN` and `TIERS` into this section, so it changes the economy planner
   (`Modules/Spawning/Managers/EconomyPlanner.lua`). That planner lays out a system's stations at generation; it
   does not call `JobPlanner`, `SystemPlanner`, `NavEstimate` or the nav code, so it is not in HaronK's area as it
@@ -560,6 +567,7 @@ The scale is 1–2k ships per live system and thousands of systems in the histor
 - **`Save/SaveMigrationTest` (M3)**: A v1 production save loads as size-1 modules with progress kept.
 - **`Economy/IndustryRulesTest` (M4)**: The default `industry` section gives every seed of a sample the same layout as
   the planner before the rules (kept in the test); overrides, a system condition and alternates by faction type.
+  From M5a: kinds by owner type change only kinds, sizes follow density and never move places; layout diffs logged.
 - **`Testbeds/EconomySim` (M5 on)**: Hours of the larger chain: prices bounded, no runaway stock, ships built from
   hulls, idle share and route counts logged.
 - **`Projects/ConstructionTest` (M6)**: A site gets kits through Supply, a constructor builds it, the station appears
@@ -603,7 +611,8 @@ The owner approved the plan on 2026-12-16 (§15). M1–M3 change nothing in play
   - PR: Content waves (M5a, M5b, ...; one PR each): the deep chain's items and recipes, hub intermediates,
     components, hull classes, munitions; start prices derived from recipes; hull classes in `BuildShip` (with
     big-ships G3); EconomySim balance per wave; station templates weighted by faction type and starting module
-    sizes by density (left from M4)
+    sizes by density (left from M4). M5a (PR #878, stacked on #867): kinds by owner type and sizes by density;
+    the content itself from M5b on
   - Depends on: M4
   - Planner?: no
 - **M6**

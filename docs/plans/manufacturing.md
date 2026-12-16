@@ -3,7 +3,7 @@
 Plan for a feature track in Limit Theory Redux (`ltheory`). Status: **waiting for the owner's approval**. No code
 has been written. Steps M1–M3 change nothing in play: they move data out of code, make production cheap at any
 scale and give stations modules. Every later step is a gameplay proposal and is built only once the owner
-approves it. Tracking issue: see the end of this file.
+approves it. Tracking issue: Limit-Theory-Redux/ltheory#851.
 
 Sister plan: [big-ships.md](big-ships.md) (#848). Its Industry Ship and Constructor are the ships this plan gives
 work to (§6, §7).

@@ -325,8 +325,8 @@ world state follows the one settled on #756.
     optional), plus `era` and `tags` for alternate recipes;
   - `ProductionModuleDefs` (new): production module types (which recipes a type can run, sizes, footprint, kit,
     look piece);
-  - `StationTemplateDefs` (new): station templates, today's `StationEconomyDefs` kinds as starting module sets
-    with credits, stock and radius (`StationEconomyDefs` stays the name saves know; see §11);
+  - `StationEconomyDefs`: station templates, each kind a starting module set with credits, stock and radius
+    (M3 kept the existing file and its name, which saves know, instead of adding a `StationTemplateDefs`);
   - `BillDefs` (new): bills of materials per fitting module type and per hull class.
 - **Tuning in `script/Config/Economy/`**, beside `EconomyConfig` and `StrategyConfig`: stage margins, the
   industry planner's cadence and limits, construction rates, slot rent.
@@ -358,9 +358,10 @@ world state follows the one settled on #756.
 
 ### A station is a set of production modules
 
-- **`ProductionComponent` lines become modules.** A module has a type (a production module type rule), a size
-  step (1–4) and the recipe it runs. Size multiplies a cycle's inputs and outputs, so a size-4 smelter is one
-  scheduled job, not four lines. One module, one line, one timer.
+- **`ProductionComponent` lines become modules** (M3). A module has a type (`ProductionModuleDefs`), a size step (1 up
+  to the type's `maxSize`, at most 4) and the recipe it runs; every recipe is run by exactly one type. Size multiplies
+  a cycle's inputs and outputs, so a size-4 smelter is one scheduled job, not four lines. One module, one line, one
+  timer.
 - **Station kinds become templates.** "Foundry" is the template "a foundry module and a scrap smelter module";
   it names the station and seeds it. After that the station is what its modules are.
 - **A station grows up to the limit its own modules set** (owner's decision), as a ship's fitting does
@@ -508,7 +509,8 @@ asked to babysit a line.
 - **Station kinds keep their saved names.** A saved station names its kind (`spawner.station`); M3 reads that
   name as a `StationTemplateDefs` entry, with `SaveContent.alias` for any template that is renamed.
 - **M3 bumps `Economy.Production` to version 2** with a migration: each saved line becomes a module of size 1
-  running the same recipe, with its progress and timers. A station saved without modules gets its template's.
+  of the type that runs its recipe, with its progress and timers. Module types are saved by key, with
+  `SaveContent.alias("productionModule", ...)` for renames.
 - **Construction sites** are a new archetype; old saves have none.
 - **Designs** are fitting's design registry (the saves step of #579); manufacturing reads it and adds no copy.
 - **Licences** are a new section, optional: a save without it gives each faction the licences of its own
@@ -544,8 +546,8 @@ The scale is 1–2k ships per live system and thousands of systems in the histor
   runs at some station kind. From M9: every fitting module type has a bill.
 - **`Economy/ProductionWaitTest` (M2)**: The same station, fed and sold from on a schedule for an hour, makes the
   same cycles (within a few) looking every step and with spaced looks; each line's time adds up; far fewer looks.
-- **`Economy/StationModulesTest` (M3)**: Templates build the same stations as kinds did; a module's size scales a cycle;
-  the look gains a piece per module.
+- **`Economy/StationModulesTest` (M3)**: Templates make and use what the kinds' recipe lists did; a module's size scales
+  a cycle; saves round-trip and version 1 migrates. From M3b: the look gains a piece per module.
 - **`Save/SaveMigrationTest` (M3)**: A v1 production save loads as size-1 modules with progress kept.
 - **`Economy/IndustryRulesTest` (M4)**: The default `industry` section gives every seed of a sample the same stations as
   today's planner.
@@ -574,9 +576,14 @@ The owner approved the plan on 2026-12-16 (§15). M1–M3 change nothing in play
   - Depends on: —
   - Planner?: no
 - **M3**
-  - PR: Station modules: `ProductionModuleDefs` and `StationTemplateDefs`; lines become modules with size steps,
-    kinds become templates, `Production` v2 migration, look from modules
+  - PR: Station modules: `ProductionModuleDefs`; lines become modules with size steps, `StationEconomyDefs`
+    kinds become templates of modules, `Production` v2 migration
   - Depends on: M1
+  - Planner?: no
+- **M3b**
+  - PR: Look from modules: the station generator reads a station's modules (after the open `StationKit` PRs
+    land); station slots and reactor draw once #756 gives stations slots
+  - Depends on: M3, #756
   - Planner?: no
 - **M4**
   - PR: Ruleset `industry` section: `EconomyPlanner`'s `CHAIN`/`TIERS` as ruleset data through `RuleEvaluator`;

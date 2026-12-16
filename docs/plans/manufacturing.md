@@ -1,9 +1,8 @@
 # Manufacturing: production chains, factories as station modules, construction
 
-Plan for a feature track in Limit Theory Redux (`ltheory`). Status: **waiting for the owner's approval**. No code has
-been written. Steps M1–M3 change nothing in play: they check the chain and derive its prices, make production cheap at
-any scale and give stations modules. Every later step is a gameplay proposal and is built only once the owner approves
-it. Tracking issue: Limit-Theory-Redux/ltheory#851.
+Plan for a feature track in Limit Theory Redux (`ltheory`). Status: **approved by the owner on 2026-12-16**, with
+the decisions in §15. M1 (a content test) is PR #855. M2 and later steps change how the economy runs and go in
+order, one PR each. Tracking issue: Limit-Theory-Redux/ltheory#851.
 
 Sister plan: [big-ships.md](big-ships.md) (#848). Its Industry Ship and Constructor are the ships this plan gives
 work to (§6, §7).
@@ -262,14 +261,18 @@ These are input, not a spec: what follows takes the ideas and changes them where
 
 ### Tiers
 
-Five tiers, about 30 items and 35 recipes in the first content wave (today: 20 recipes). Most of today's items
-keep their names and recipe keys, so saves keep working. Names in bold are new; all are starting values.
+A **deep chain** (owner's decision): near Flatfingers' legacy content (`script/Legacy/GameObjects/Elements/Economy/
+Content.lua`: about 60 items and 30 recipes in tiers P0–P4, with gases, elements, petroleum and plastics) and
+beyond, about 60–80 items and 50 or more recipes, added in content waves (M5a, M5b, ...) so each wave can be
+balanced in the EconomySim before the next. Today: 20 recipes. Most of today's items keep their names and recipe
+keys, so saves keep working. Names in bold are new; all are starting values. The five tiers stay the frame:
 
 - **T0 Raw**
   - Examples: iron, silicate, aluminum, copper, beryllium, thorium ore; water ice; gases
   - Made at (production module): mined, skimmed (no module)
 - **T1 Refined**
-  - Examples: iron, silicon, aluminum, copper, energy cells, water, polymers
+  - Examples: iron, silicon, aluminum, copper, energy cells, water, polymers; from the legacy set **hydrogen**,
+    **helium**, **oxygen**, **carbon**, **lithium**, **boron**, **petroleum**, **plastics**
   - Made at (production module): smelter, ore works, power, ice works
 - **T2 Worked (hubs)**
   - Examples: steel, glassiron, transparent aluminum, **circuitry**, **structural alloy**, **superconductor**
@@ -291,8 +294,9 @@ keep their names and recipe keys, so saves keep working. Names in bold are new; 
   mass) gets its recipe from its type's bill of materials, scaled by its mass: for example a shield generator is
   mostly power cores, superconductor and circuitry per tonne. The bills are rules (one per module type); the
   recipe is worked out from the saved design when a factory needs it, never written to a file. So a new revision,
-  a generated design or a mod's design gets a recipe without anyone writing one. Until modules are items (#584),
-  a hull recipe includes its default loadout's bill.
+  a generated design or a mod's design gets a recipe without anyone writing one. **Ship modules wait for #584**
+  (owner's decision): until modules are items, manufacturing makes no modules and a hull's recipe carries no
+  loadout; ships keep their default loadouts as today.
 - **Munitions** (missiles and other expended ammunition) become goods from a munitions works.
 - **Station module kits** are the goods a construction site consumes (§7): a kit per production module type and
   size, made from structural alloy, plating and the module's own parts.
@@ -359,10 +363,14 @@ world state follows the one settled on #756.
   scheduled job, not four lines. One module, one line, one timer.
 - **Station kinds become templates.** "Foundry" is the template "a foundry module and a scrap smelter module";
   it names the station and seeds it. After that the station is what its modules are.
-- **A station has a module budget**: slots by its size (radius) and template, like hull slots (#579). Growing past
-  them means a larger hull stage; the history and the planner see the budget as a cap.
+- **A station grows up to the limit its own modules set** (owner's decision), as a ship's fitting does
+  (#577; #756 already gives stations internal slots and a reactor slot). A production module takes a station slot
+  and draws on the station's reactor (the power budget of #580); storage modules hold its stock. A station grows by
+  adding modules and upgrading its reactor and other station modules, up to its hull's slots. Past that, a **new
+  station** is needed. The industry planner and the history see this limit as a station's cap.
 - **Non-production modules** (storage, habitat, docking berths, defence) are module types too, but only storage
-  is in the first wave. Berths come with big-ships G4; habitat with workforce, if chosen (Q4).
+  is in the first wave. Berths come with big-ships G4. **No workforce for now** (owner's decision); habitats and
+  crews come later with stations' crews and colonies.
 - **Not individually destructible** (as t/1395): a station is one entity. Damage can idle modules, which is a
   repair job later (#780), never a split station.
 
@@ -376,7 +384,7 @@ inside while it builds), a kit yard, a storage drum.
 
 ### Licences: who may produce what
 
-Three options (Q3). The recommendation is **B**.
+The owner chose **B, durable licences**. The three options were:
 
 - **A. Open recipes.** Any module can run any recipe of its type. Simplest; no research hook.
 - **B. Durable licences for named designs.** Generic goods (T0–T3, munitions, kits) need no licence. A named
@@ -399,7 +407,7 @@ as a limited-run licence item once BFett's research proposal lands.
   It now orders the hull class of the kind (big-ships G3), and the shipyard's drydock module of that class builds
   it.
 - **Loadouts from goods** once modules are items (#584): a new ship's default loadout is bought from module
-  works' asks, or a Supply sub-project for the missing modules. Until then the hull's bill carries the loadout.
+  works' asks, or a Supply sub-project for the missing modules. Until then ships keep today's default loadouts.
 - **Rebuilding is limited by industry.** A faction that loses ships rebuilds as fast as its yards and their
   suppliers allow, not as fast as its treasury allows.
 - **Big ships get work.** Industry Ships run refinery modules (G7, the same scheduled modules as a station) and
@@ -554,7 +562,7 @@ The scale is 1–2k ships per live system and thousands of systems in the histor
 
 ## 14. Steps, one PR each
 
-M1–M3 change nothing in play. Gameplay steps wait for the owner's approval.
+The owner approved the plan on 2026-12-16 (§15). M1–M3 change nothing in play.
 
 - **M1**
   - PR: Chain check: `RecipeChainTest` over the definitions; docs. Start prices derived from recipes come with
@@ -573,38 +581,39 @@ M1–M3 change nothing in play. Gameplay steps wait for the owner's approval.
 - **M4**
   - PR: Ruleset `industry` section: `EconomyPlanner`'s `CHAIN`/`TIERS` as ruleset data through `RuleEvaluator`;
     alternate recipes by faction type (defaults reproduce today)
-  - Depends on: M1, M3, approval
+  - Depends on: M1, M3
   - Planner?: the economy planner only; @HaronK if it reaches JobPlanner, SystemPlanner or nav
 - **M5**
-  - PR: Content wave: hub intermediates, components, hull classes, munitions; start prices derived from recipes;
-    hull classes in `BuildShip` (with big-ships G3); EconomySim balance
-  - Depends on: M4, approval
+  - PR: Content waves (M5a, M5b, ...; one PR each): the deep chain's items and recipes, hub intermediates,
+    components, hull classes, munitions; start prices derived from recipes; hull classes in `BuildShip` (with
+    big-ships G3); EconomySim balance per wave
+  - Depends on: M4
   - Planner?: no
 - **M6**
   - PR: Construction: site entity, `BuildStation` and `ExpandStation` projects, kits through Supply, constructor
     assignment and drones, growing look
-  - Depends on: M3, M5, approval
+  - Depends on: M3, M5
   - Planner?: no
 - **M7**
   - PR: Industry planner: flow-based growth replacing `effect_expand`'s kind pick; factions expand with goods
-  - Depends on: M6, approval
+  - Depends on: M6
   - Planner?: no
 - **M8**
   - PR: History: sectors per holding, investment in goods, seeder from sectors; first-load budget
-  - Depends on: M5, approval
+  - Depends on: M5
   - Planner?: no
 - **M9**
   - PR: Modules as products (after #584): `BillDefs`, recipes from bills, module works, licences (option B),
     loadouts from goods
-  - Depends on: M5, #584, approval
+  - Depends on: M5, #584
   - Planner?: no
 - **M10**
   - PR: Player: rent a slot, the docked Production screen
-  - Depends on: M3, approval
+  - Depends on: M3
   - Planner?: no
 - **M11**
   - PR: Player stations: licence, site placement, station manager policy, own logistics overlay
-  - Depends on: M6, M10, approval
+  - Depends on: M6, M10
   - Planner?: no
 - **—**
   - PR: Big-ships G7 (industry ship on scheduled modules) and G10 (the constructor's work is M6)
@@ -613,26 +622,20 @@ M1–M3 change nothing in play. Gameplay steps wait for the owner's approval.
 
 M1 and M2 are independent and can go in parallel. M1 → M3 → M4 → M5 stack. M6–M11 follow approval.
 
-## 15. Open questions for the owner
+## 15. Decisions (owner, 2026-12-16)
 
-Each lists the recommendation first.
+Asked in this session as questions with options; the owner's answers:
 
-1. **Chain depth.** (a) Five tiers, ~30 items, ~35 recipes, with hub intermediates (recommended); (b) deep, near
-   Flatfingers' legacy content (`script/Legacy/GameObjects/Elements/Economy/Content.lua`, tiers P0–P4) and more;
-   (c) keep today's four tiers and only add hull classes.
-2. **Licences.** (a) B, durable licences for named designs only (recommended); (b) A, open recipes; (c) C,
-   consumable blueprints per run (Josh 2014). C can still come later as a limited-run licence with research.
-3. **Workforce.** (a) None for now; add with stations' crews and colonies later (recommended); (b) habitat modules
-   raise output, as X4; (c) required crews per module.
-4. **How stations grow.** (a) Modules grow and are added on existing stations, new stations only when no host
-   fits (recommended); (b) only new stations, as today.
-5. **Who builds.** (a) A constructor ship on site, or slower drones from any drone bay (recommended: big ships get
-   work, small owners can still build); (b) constructor ships only; (c) sites build themselves once supplied.
-6. **Ship modules.** (a) Inside the hull's bill until #584, then made separately (recommended); (b) wait for #584
-   before any ship content.
-7. **Player depth.** (a) Rent slots, then own stations with a manager (recommended); (b) only own stations;
-   (c) only rent slots.
-8. **Where players may build.** (a) Outside governed space freely, inside with a permit by standing
-   (recommended); (b) anywhere; (c) only in unclaimed systems.
-9. **Order.** (a) M1 and M2 now (no gameplay change), then M3, then gameplay steps as approved (recommended);
-   (b) wait until the big ships' look stack has merged.
+1. **Chain depth:** "Deep chain": near the legacy content and beyond, in content waves (§4).
+2. **Licences:** "Durable licences": generic goods need none; named designs need a lasting licence (§5).
+3. **Workforce:** "Not yet": added later with stations' crews and colonies.
+4. **How stations grow:** "A and B - Stations can grow up to a certain limit (decided by station modules e.g.
+   reactor and other values (similar to ships) then new stations are needed - see module PR" (§5).
+5. **Who builds:** "Constructor or drones": a Constructor ship builds fast, drones from any drone bay slowly (§7).
+6. **Ship modules:** "Wait for #584": no module manufacturing, and no loadout in hull recipes, until modules
+   are items (§4, M9).
+7. **Player depth:** "Slots, then stations": rent production slots first, then own stations with a manager (§8).
+8. **Where players may build:** "Permit inside claims": freely outside governed space, inside with the governing
+   faction's permit by standing (§7).
+9. **Approval and order:** "Approve, M2 next": the plan is approved; M2 goes up after EconomyDemoTest is rerun
+   against main, then M3 onward in order.

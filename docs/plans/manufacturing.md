@@ -620,7 +620,7 @@ The owner approved the plan on 2026-12-16 (§15). M1–M3 change nothing in play
   - Depends on: big-ships plan
   - Planner?: G2, G6: yes (@HaronK)
 
-M1 and M2 are independent and can go in parallel. M1 → M3 → M4 → M5 stack. M6–M11 follow approval.
+M1 and M2 are independent and can go in parallel. M1 → M3 → M4 → M5 stack; M6–M11 follow in order.
 
 ## 15. Decisions (owner, 2026-12-16)
 

@@ -90,7 +90,9 @@ All paths are in `ltheory`, from `origin/main` at 8d40e255b.
 ### Related open work
 
 - **#577 Modules (#579 data, #584 items, #585 blueprints)**: Ship modules as data, then as items made in the economy.
-  PR #756 adds `res/data/fitting/` with 14 module types and 42 designs (mass, volume, size, maker, revision, year).
+  PR #756 adds 14 module types and 42 designs (mass, volume, size, maker, revision, year), as TOML in
+  `res/data/fitting/`; moving them to `Shared/Definitions` `*Defs` tables, like the rest of the game's content, is
+  asked on the PR.
   Its review settled that **designs are world state, not rules** (IllustrisJack and Gemberkoekje on #756): makers
   bring out revisions, factions drift and extinct factions' designs survive only in wrecks, so a universe's designs
   are saved with it. Config keeps the rules (module types, slot rules); the file's designs become only the starting

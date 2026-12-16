@@ -340,9 +340,9 @@ The split follows the one settled on #756: **rules in config, world state in the
 
 ### A station is a set of production modules
 
-- **`ProductionComponent` lines become modules.** A module has a type (a production module type rule), a size step (1–4)
-  and the recipe it runs. Size multiplies a cycle's inputs and outputs, so a size-4 smelter is one scheduled job,
-  not four lines. One module, one line, one timer.
+- **`ProductionComponent` lines become modules.** A module has a type (a production module type rule), a size
+  step (1–4) and the recipe it runs. Size multiplies a cycle's inputs and outputs, so a size-4 smelter is one
+  scheduled job, not four lines. One module, one line, one timer.
 - **Station kinds become templates.** "Foundry" is the template "a foundry module and a scrap smelter module";
   it names the station and seeds it. After that the station is what its modules are.
 - **A station has a module budget**: slots by its size (radius) and template, like hull slots (#579). Growing past

@@ -616,7 +616,10 @@ The owner approved the plan on 2026-12-16 (§15). M1–M3 change nothing in play
     big-ships G3); EconomySim balance per wave; station templates weighted by faction type and starting module
     sizes by density (left from M4). M5a (PR #878, stacked on #867): kinds by owner type and sizes by density.
     M5b (PR #880, on #878): circuitry and structural alloy as hub intermediates at the fabricator, production
-    saves v3. Start prices from recipes were already in the game (`StartPrices`); hull classes wait for G3
+    saves v3. Start prices from recipes were already in the game (`StartPrices`). M5a and M5b merged
+    2026-12-17, with the fleet-buying fix #918 (factions bought no ships while the yard had no hull). Next:
+    station pricing #919 (chain asks above the next station's bids; agree before code), then M5c hull classes
+    (G3 #866 merged: drydock recipes per hull class, big kinds buy their class hull), then the other waves
   - Depends on: M4
   - Planner?: no
 - **M6**

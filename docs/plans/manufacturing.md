@@ -290,6 +290,11 @@ keys, so saves keep working. Names in bold are new; all are starting values. The
 - **Hull classes** replace `hullCost`: a drydock module of a size class makes `ShipHull,Solo`, `ShipHull,Small`
   up to `ShipHull,VeryLarge` (already items). A frigate takes a Medium hull, not three Solo hulls. Big-ships G3
   reads the class instead of a multiplier.
+  As built (M5c, PR #955): one drydock module type runs a recipe per class. The light kinds stay on the solo
+  hull, so `ShipHull,Small` has no drydock yet. The frigate takes a medium hull; freighter, tanker, mining
+  barge and industry ship a large one; battleship, container ship and bulk freighter a very large one. The
+  larger drydocks are shipyard sidelines (`optional`). A class's weight (its hull's start price in solo
+  hulls: 1, 3, 5, 9) prices a ship from outside and counts it in the history fleet. Production saves v4.
 - **Modules from bills, not one recipe each.** A module design in the universe's design registry (type, size,
   mass) gets its recipe from its type's bill of materials, scaled by its mass: for example a shield generator is
   mostly power cores, superconductor and circuitry per tonne. The bills are rules (one per module type); the
@@ -617,9 +622,10 @@ The owner approved the plan on 2026-12-16 (§15). M1–M3 change nothing in play
     sizes by density (left from M4). M5a (PR #878, stacked on #867): kinds by owner type and sizes by density.
     M5b (PR #880, on #878): circuitry and structural alloy as hub intermediates at the fabricator, production
     saves v3. Start prices from recipes were already in the game (`StartPrices`). M5a and M5b merged
-    2026-12-17, with the fleet-buying fix #918 (factions bought no ships while the yard had no hull). Next:
-    station pricing #919 (chain asks above the next station's bids; agree before code), then M5c hull classes
-    (G3 #866 merged: drydock recipes per hull class, big kinds buy their class hull), then the other waves
+    2026-12-17, with the fleet-buying fix #918 (factions bought no ships while the yard had no hull). Station
+    pricing #919: PR #956 caps a station's ask at what the chain downstream bids, so every chain item with
+    stock has a route; starvation by input supply (energy cells, ore) moved to #994. M5c (PR #955): hull
+    classes, drydock recipes per class, big kinds buy their class hull. Then the other waves
   - Depends on: M4
   - Planner?: no
 - **M6**

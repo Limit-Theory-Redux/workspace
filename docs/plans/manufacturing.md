@@ -625,7 +625,8 @@ The owner approved the plan on 2026-12-16 (§15). M1–M3 change nothing in play
     2026-12-17, with the fleet-buying fix #918 (factions bought no ships while the yard had no hull). Station
     pricing #919: PR #956 caps a station's ask at what the chain downstream bids, so every chain item with
     stock has a route; starvation by input supply (energy cells, ore) moved to #994. M5c (PR #955): hull
-    classes, drydock recipes per class, big kinds buy their class hull. Then the other waves
+    classes, drydock recipes per class, big kinds buy their class hull. #956 and #955 merged 2026-12-20.
+    Then the other waves
   - Depends on: M4
   - Planner?: no
 - **M6**
